@@ -55,4 +55,8 @@ secret="$dev_root/modules/profile/${DEV_PROFILE:-personal}/.zshrc.secret"
 [[ -f "$secret" ]] && source "$secret"
 unset dev_root secret
 
+# Aliases
+# List SSH hosts from SSH config
+alias ssh-hosts="grep -P \"^Host ([^*]+)$\" $HOME/.ssh/config | sed 's/Host //'"
+
 
