@@ -18,7 +18,21 @@ vim.keymap.set("n", "<leader>tx", ":tabclose<CR>", { desc = "Close current tab" 
 vim.keymap.set("n", "<leader>tn", ":tabnext<CR>", { desc = "Next tab" })
 vim.keymap.set("n", "<leader>tp", ":tabprevious<CR>", { desc = "Previous tab" })
 
-vim.keymap.set("n", "<leader>tt", ":belowright split | terminal<CR>", { desc = "Open terminal in split below" })
+local function toggle_terminal()
+  vim.cmd("stopinsert")
+  if vim.bo.buftype == "terminal" then
+    vim.cmd("close")
+  else
+    vim.cmd("belowright split | terminal")
+  end
+end
+
+vim.keymap.set({ "n", "i", "t" }, "<leader>tt", toggle_terminal, { desc = "Toggle terminal split" })
+
+vim.keymap.set("t", "<C-h>", [[<C-\><C-n><C-w>h]])
+vim.keymap.set("t", "<C-j>", [[<C-\><C-n><C-w>j]])
+vim.keymap.set("t", "<C-k>", [[<C-\><C-n><C-w>k]])
+vim.keymap.set("t", "<C-l>", [[<C-\><C-n><C-w>l]])
 
 local session_dir = vim.fn.stdpath("data") .. "/sessions"
 
@@ -27,7 +41,7 @@ vim.keymap.set("n", "<leader>ws", function()
   local default = vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
   vim.ui.input({ prompt = "Session name: ", default = default }, function(name)
     if name == nil then
-      return       -- cancelled
+      return -- cancelled
     end
     if name == "" then
       name = default
