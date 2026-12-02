@@ -19,7 +19,6 @@ vim.keymap.set("n", "<leader>tn", ":tabnext<CR>", { desc = "Next tab" })
 vim.keymap.set("n", "<leader>tp", ":tabprevious<CR>", { desc = "Previous tab" })
 
 local function toggle_terminal()
-  vim.cmd("stopinsert")
   if vim.bo.buftype == "terminal" then
     vim.cmd("close")
   else
@@ -27,7 +26,7 @@ local function toggle_terminal()
   end
 end
 
-vim.keymap.set({ "n", "i", "t" }, "<leader>tt", toggle_terminal, { desc = "Toggle terminal split" })
+vim.keymap.set("n", "<leader>tt", toggle_terminal, { desc = "Toggle terminal split" })
 
 vim.keymap.set("t", "<C-h>", [[<C-\><C-n><C-w>h]])
 vim.keymap.set("t", "<C-j>", [[<C-\><C-n><C-w>j]])
