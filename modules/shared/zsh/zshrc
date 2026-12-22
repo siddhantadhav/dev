@@ -59,4 +59,4 @@ unset dev_root secret
 # List SSH hosts from SSH config
 alias ssh-hosts="grep -P \"^Host ([^*]+)$\" $HOME/.ssh/config | sed 's/Host //'"
 
-
+eval "$(fnm env --use-on-cd --version-file-strategy=recursive --shell zsh)"

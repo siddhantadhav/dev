@@ -95,9 +95,11 @@ terminal, file manager, launcher and browser everything else uses.
 | Super + drag / right-drag | move / resize; or drag a window's border |
 
 **Launcher** (rofi, `modules/desktop/hyprland/rofi/`): one fuzzy, case-insensitive list of
-apps, a Search Google row, clipboard history, files in `~`, ssh hosts and emoji.
-Typing `=` first turns it into a calculator (Enter copies the answer,
-Shift+Tab goes back to search);
+apps, a Search Google row, clipboard history, ssh hosts and emoji.
+Typing `=` first turns it into a calculator (Enter copies the answer);
+Ctrl+F searches files in `~` as you type (Enter opens one; hidden folders,
+`node_modules`, `pkg` and `target` are skipped);
+Shift+Tab goes back to search from either.
 Ctrl+Enter runs the typed text as a command, opens it as a URL, or searches it.
 
 **Bar** (waybar, `modules/desktop/hyprland/waybar/`) — every module is clickable; popups

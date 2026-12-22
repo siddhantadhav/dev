@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
 # rofi-launcher — Super+Space: one list for everything. Results come in this
-# order: apps, "Search Google" (always there), clipboard history, files, ssh
-# hosts, emoji. Ctrl+Enter acts on the typed text itself: runs it if it starts
-# with a command, opens it if it's a URL, else searches Google (scripts/web).
-# Typing = (first) turns it into a live calculator: the = key is bound to
-# kb-custom-2, which in rofi's modes means "switch to mode #2" (here calc);
-# Enter there copies the answer. Shift+Tab (or Shift+←) goes back to search;
+# order: apps, "Search Google" (always there), clipboard history, ssh hosts,
+# emoji. Ctrl+Enter acts on the typed text itself: runs it if it starts with a
+# command, opens it if it's a URL, else searches Google (scripts/web).
+# Typing = (first) turns it into a live calculator, Ctrl+F into a file search
+# under ~: in rofi's modes kb-custom-N means "switch to mode #N", so = and
+# Ctrl+F are bound to the custom keys matching calc's and files' places in
+# $modes. Enter in calc copies the answer, in files opens the file.
+# Shift+Tab (or Shift+←) is kb-custom-1, back to search (mode #1) from either;
 # the calculator says so until you type.
 #
+# Files aren't in the main list: listing ~ up front made rofi wait on it
+# before opening. rofi's recursivebrowser walks ~ in the background instead,
+# skipping hidden paths, node_modules, pkg (~/pkg checkouts, ~/go/pkg module
+# cache) and Rust's target build output; it matches names only, at any depth.
+#
 # Launcher-only flags live here, not in config.rasi, because config.rasi also
-# drives the dmenu menus (wifi password, power), where = must stay typeable.
+# drives the dmenu menus (wifi password, power), where = and Ctrl+F must keep
+# working as typing keys.
 set -euo pipefail
 
 bin="$HOME/.local/bin"
@@ -26,21 +34,31 @@ fi
 # when asked for a mode it doesn't have, so only list the installed ones
 # (Fedora has no rofi-emoji package)
 has_plugin() { compgen -G "/usr/lib*/rofi/$1.so" >/dev/null; }
-modes="combi" combi="web:$bin/rofi-web input,drun,search:$bin/rofi-web row,clipboard:$bin/rofi-clipboard,files:$bin/rofi-files,ssh"
-extra=()
+modes="combi" combi="web:$bin/rofi-web input,drun,search:$bin/rofi-web row,clipboard:$bin/rofi-clipboard,ssh"
+extra=() hint="search"
 if has_plugin calc; then
     modes+=",calc"
     extra+=(-kb-custom-2 "equal" -display-calc "="
         -calc-command "echo -n '{result}' | wl-copy" -no-history
-        -hint-welcome "Shift+Tab: back to search"
-        -theme-str 'entry { placeholder: "search  ·  = to calculate"; }')
+        -hint-welcome "Shift+Tab: back to search")
+    hint+="  ·  = to calculate"
 fi
 if has_plugin emoji; then
     combi+=",emoji"
     extra+=(-emoji-file "$emoji" -emoji-format "{emoji}  {name}")
 fi
 
+# files last, so its number is the mode count; Ctrl+F leaves cursor movement
+# (kb-move-char-forward) to → alone
+modes+=",recursivebrowser"
+files_key="kb-custom-$(( $(tr -cd , <<< "$modes" | wc -c) + 1 ))"
+extra+=(-"$files_key" "Control+f" -kb-move-char-forward "Right"
+    -display-recursivebrowser "󰉋" -recursivebrowser-directory "$HOME"
+    -recursivebrowser-filter-regex '^(\..*|node_modules|pkg|target)$')
+hint+="  ·  Ctrl+F for files"
+
 exec rofi -show combi -modes "$modes" -combi-modes "$combi" \
     -combi-display-format "{text}" -display-combi "󰍉" \
-    -kb-mode-previous "ISO_Left_Tab,Shift+Left,Control+ISO_Left_Tab" -kb-element-prev "" \
+    -kb-custom-1 "ISO_Left_Tab,Shift+Left,Control+ISO_Left_Tab" -kb-mode-previous "" -kb-element-prev "" \
+    -theme-str "entry { placeholder: \"$hint\"; }" \
     "${extra[@]}"

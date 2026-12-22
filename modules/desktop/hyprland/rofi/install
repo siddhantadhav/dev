@@ -2,15 +2,18 @@
 # rofi: the Super+Space launcher and the waybar menus (wifi, power).
 # Native Wayland since 2.0; fuzzy, case-insensitive search (config.rasi).
 # The launcher (scripts/launcher) is one list of apps, Google search (in the
-# browser set in hyprland/config/programs.lua), clipboard history (cliphist), files, ssh
+# browser set in hyprland/config/programs.lua), clipboard history (cliphist), ssh
 # hosts and emoji (rofi-emoji; wtype types them in); typing = switches to a
-# calculator (rofi-calc).
+# calculator (rofi-calc), Ctrl+F to a file search under ~ (rofi's own
+# recursivebrowser).
 set -e
 pkg_install rofi rofi-calc rofi-emoji wtype cliphist wl-clipboard
 link config.rasi "$HOME/.config/rofi/config.rasi"
-for s in launcher web clipboard files; do
+for s in launcher web clipboard; do
     link "scripts/$s" "$HOME/.local/bin/rofi-$s"
 done
+# files used to be a script mode (rofi-files): drop its link into this repo
+[[ -L "$HOME/.local/bin/rofi-files" ]] && rm "$HOME/.local/bin/rofi-files"
 # the theme it @imports is the rendered templates/rofi.rasi
 
 # calculator (qalc): "5 kg to lb" gives 11.02 lb, not "11 lb + 0.37 oz"
